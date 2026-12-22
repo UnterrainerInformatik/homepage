@@ -49,15 +49,18 @@
     root.classList.add('bewegt');
     // The terms of the frieze are clipped away completely and would never count as visible, so their row is watched instead.
     const warten = new Map();
-    const schau = new IntersectionObserver(liste => {
+    const zeige = liste => {
       for (const e of liste) if (e.isIntersecting) {
         warten.get(e.target).forEach(el => el.classList.add('da'));
-        schau.unobserve(e.target);
+        e.target.dataset.ein === undefined ? rand.unobserve(e.target) : schau.unobserve(e.target);
       }
-    }, { rootMargin: '0px 0px -12% 0px' });
+    };
+    // Most elements appear a little above the lower edge of the window; the frieze row as soon as it touches the window.
+    const schau = new IntersectionObserver(zeige, { rootMargin: '0px 0px -12% 0px' });
+    const rand = new IntersectionObserver(zeige);
     document.querySelectorAll('[data-ein]').forEach(el => {
       const ziel = el.dataset.ein === 'glasur' ? el.parentElement : el;
-      if (!warten.has(ziel)) { warten.set(ziel, []); schau.observe(ziel); }
+      if (!warten.has(ziel)) { warten.set(ziel, []); (ziel === el ? schau : rand).observe(ziel); }
       warten.get(ziel).push(el);
     });
   }
