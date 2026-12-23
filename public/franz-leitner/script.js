@@ -1,4 +1,4 @@
-// Menu on phones, the tile raster, and the scroll effects of all three pages.
+// Menu on phones, the map, and the scroll effects of all three pages.
 // The pages work without this file: nothing is hidden until it has run.
 (() => {
   const root = document.documentElement;
@@ -21,48 +21,41 @@
     addEventListener('click', e => { if (offen() && !e.target.closest('.kopf')) setze(false); });
   }
 
-  // Tile raster: everything with data-raster gets a height of whole tiles, so that panels and
-  // coloured sections end on a seam. Inner elements first, then the sections around them.
-  const raster = [...document.querySelectorAll('[data-raster]')].reverse();
+  // Narrow windows: the house stands below the buttons of the stage
   const richte = () => {
-    const k = innerWidth / +getComputedStyle(root).getPropertyValue('--sp');
-    for (const el of raster) el.style.minHeight = '';
-    for (const el of raster) {
-      const h = el.getBoundingClientRect().height;
-      el.style.minHeight = `${Math.ceil((h - 1) / k) * k}px`;
-    }
-    // Narrow windows: the house stands on the first free row of tiles below the buttons
     const knoepfe = document.querySelector('.knoepfe');
     const bild = document.querySelector('.haus img');
-    if (knoepfe && bild) {
-      const unten = knoepfe.getBoundingClientRect().bottom - knoepfe.closest('.wand').getBoundingClientRect().top;
-      innerWidth < 900 ? bild.style.setProperty('--oben', `${Math.ceil((unten - 1) / k) * k}px`) : bild.style.removeProperty('--oben');
-    }
+    if (!knoepfe || !bild) return;
+    const unten = knoepfe.getBoundingClientRect().bottom - knoepfe.closest('.blatt').getBoundingClientRect().top;
+    innerWidth < 900 ? bild.style.setProperty('--oben', `${Math.round(unten + 24)}px`) : bild.style.removeProperty('--oben');
   };
   richte();
   document.fonts?.ready.then(richte);
+
+  // Map: the button replaces the still picture by the live Google map. Nothing is loaded from Google before that click.
+  const karte = document.querySelector('[data-karte]');
+  karte?.addEventListener('click', () => {
+    const rahmen = document.createElement('iframe');
+    rahmen.src = karte.dataset.karte;
+    rahmen.title = 'Google-Karte: Franz Leitner GmbH, Oberhauserstraße 9, 4470 Enns';
+    rahmen.loading = 'lazy';
+    rahmen.referrerPolicy = 'no-referrer';
+    rahmen.allowFullscreen = true;
+    document.querySelector('.karte .bild').replaceChildren(rahmen);
+    document.querySelector('.karte .hinweis')?.remove();
+    karte.remove();
+    rahmen.focus();
+  });
 
   if (!('IntersectionObserver' in window)) return;
 
   // Elements with data-ein appear when they come into view
   if (!ruhig) {
     root.classList.add('bewegt');
-    // The terms of the frieze are clipped away completely and would never count as visible, so their row is watched instead.
-    const warten = new Map();
-    const zeige = liste => {
-      for (const e of liste) if (e.isIntersecting) {
-        warten.get(e.target).forEach(el => el.classList.add('da'));
-        e.target.dataset.ein === undefined ? rand.unobserve(e.target) : schau.unobserve(e.target);
-      }
-    };
-    // Most elements appear a little above the lower edge of the window; the frieze row as soon as it touches the window.
-    const schau = new IntersectionObserver(zeige, { rootMargin: '0px 0px -12% 0px' });
-    const rand = new IntersectionObserver(zeige);
-    document.querySelectorAll('[data-ein]').forEach(el => {
-      const ziel = el.dataset.ein === 'glasur' ? el.parentElement : el;
-      if (!warten.has(ziel)) { warten.set(ziel, []); (ziel === el ? schau : rand).observe(ziel); }
-      warten.get(ziel).push(el);
-    });
+    const schau = new IntersectionObserver(liste => {
+      for (const e of liste) if (e.isIntersecting) { e.target.classList.add('da'); schau.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('[data-ein]').forEach(el => schau.observe(el));
   }
 
   // Menu entry of the section that is in the middle of the window
