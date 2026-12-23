@@ -1,0 +1,12 @@
+/* Variant: the photo of the building instead of the line drawing. Loaded after ../style.css.
+   The vignette lets the photo run out into the white ground on all sides. */
+.haus img{aspect-ratio:3/2;object-fit:cover;opacity:.14;
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgb(0 0 0/.55) 74%,transparent 100%);
+ mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgb(0 0 0/.55) 74%,transparent 100%)}
+.js .haus img{opacity:var(--blass,1)}
+.buehne .innen{padding-bottom:calc(min(66vw,23rem) + 3rem)}
+/* From 900px the photo begins below the first line of the headline, so that "Heizung" stays clear of it. */
+@media(min-width:900px){
+ .haus img{top:calc(clamp(3rem,7vw,6rem) + clamp(2.6rem,5.4vw,5.4rem)*1.12);left:calc(50% + 2rem);width:min(50vw - 3rem,calc(var(--breit)/2 + 1rem))}
+ .buehne .innen{padding-bottom:clamp(4rem,8vw,7rem)}
+}
