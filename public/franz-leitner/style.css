@@ -46,14 +46,18 @@ h3{font-size:1.25rem;font-weight:750;line-height:1.2;letter-spacing:-.01em}
 .blatt{position:relative;display:flow-root}
 
 /* The house: stays in the window while the page scrolls past. script.js lets it sink and fade (--zug, --blass)
-   and, below 900px, puts it below the buttons (--oben). Without script it is a faint drawing behind the text. */
+   and, below 900px, puts it below the buttons (--oben). Without script it is a faint picture behind the text. */
 .haus{position:sticky;top:var(--kopf);height:0;z-index:0;pointer-events:none}
-.haus img{position:absolute;display:block;top:var(--oben,22rem);left:var(--rand);width:calc(100vw - 2*var(--rand));max-width:34rem;height:auto;opacity:.1;translate:0 var(--zug,0);will-change:translate,opacity}
-.js .haus img{opacity:var(--blass,.85)}
-@media(min-width:900px){.haus img{top:clamp(2.5rem,6vw,5rem);left:calc(50% + 1rem);width:min(50vw - var(--rand) - 1rem,calc(var(--breit)/2 - 1rem));max-width:none}}
+/* The photo of the building; the vignette lets it run out into the white ground on all sides. */
+.haus img{position:absolute;display:block;top:var(--oben,22rem);left:var(--rand);width:calc(100vw - 2*var(--rand));max-width:34rem;height:auto;aspect-ratio:3/2;object-fit:cover;opacity:.14;translate:0 var(--zug,0);will-change:translate,opacity;
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgb(0 0 0/.55) 74%,transparent 100%);
+ mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,rgb(0 0 0/.55) 74%,transparent 100%)}
+.js .haus img{opacity:var(--blass,1)}
+/* From 900px the photo begins below the first line of the headline, so that "Heizung" stays clear of it. */
+@media(min-width:900px){.haus img{top:calc(clamp(3rem,7vw,6rem) + clamp(2.6rem,5.4vw,5.4rem)*1.12);left:calc(50% + 2rem);width:min(50vw - 3rem,calc(var(--breit)/2 + 1rem));max-width:none}}
 
 /* Stage */
-.buehne .innen{padding-block:clamp(2.5rem,7vw,5.5rem) calc(min(50vw,17rem) + 3rem)}
+.buehne .innen{padding-block:clamp(2.5rem,7vw,5.5rem) calc(min(66vw,23rem) + 3rem)}
 .buehne h1{font-size:clamp(2.4rem,10.5vw,5.4rem);line-height:1.02;color:var(--blau)}
 .buehne h1 span{display:block;white-space:nowrap}
 .buehne p{font-size:1.2rem;line-height:1.5;margin-top:1.5rem;max-width:32rem;font-weight:500}
